@@ -4,7 +4,6 @@
 # U19 owes its key; listed=no: U22 works it down. Generated from the 2026-11-15 manifest pass.
 file_line	printed	exact_value	meaning	source	kind	listed
 app/constants.py:62	0.30	0.30	mature repeat threshold reading as a brand (>= 30%)	stated threshold	assumption	no
-app/trial_repeat.py:148	~$8.07	8.07	average retail unit price	comment only; source not in repo (canon units_scan / retail_scan cy2025 = 8.07)	restatement	yes
 app/trial_repeat.py:148	~$1.45	1.45	trade support per trial unit (18% x $8.07)	arithmetic in comment	fixed-input	no
 app/trial_repeat.py:155	0.18	0.18	assumed trial promo depth off retail (~18%)	constant; comment trial_repeat.py:147 says measured from platform promotions data	assumption	no
 app/trial_repeat.py:166	5,000-household	5000	household panel size	household-panel constants.py:35	fixed-input	no
