@@ -122,8 +122,14 @@ def _build_triangle(ret):
         )
     )
     layout = economist_layout(
-        title=dict(text="Retention by first-purchase cohort",
-                   font=dict(family=FONT_SERIF, size=22, color=INK)),
+        # The x-axis sits on top, so the title shares the top margin with the
+        # axis title and tick labels. Pin the title to the top edge and give the
+        # margin room for both, or they overlap once the chart narrows. Wrapped:
+        # as one line it is wider than the whole chart at 375px. Plotly centres a
+        # two-line title on its anchor, so the 30px pad keeps line one inside.
+        title=dict(text="Retention by<br>first-purchase cohort",
+                   font=dict(family=FONT_SERIF, size=22, color=INK),
+                   yref="container", y=1, yanchor="top", pad=dict(t=30)),
         xaxis=dict(title=dict(text="Quarters since first purchase",
                               font=dict(family=FONT_SANS, size=14, color=TEXT_SECONDARY)),
                    showgrid=False, showline=False, automargin=True, side="top",
@@ -136,7 +142,7 @@ def _build_triangle(ret):
                    autorange="reversed", showgrid=False, showline=False, automargin=True,
                    tickfont=dict(family=FONT_SANS, size=12, color=TEXT_SECONDARY)),
         showlegend=False,
-        margin=dict(l=140, r=24, t=72, b=48),
+        margin=dict(l=140, r=24, t=136, b=48),
     )
     fig.update_layout(**layout)
     return fig
