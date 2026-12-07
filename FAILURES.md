@@ -29,6 +29,18 @@ shouldn't re-attempt dead ends because the lesson got lost.
 
 [New entries get added here, most recent at the top]
 
+### 2026-12-07 — Unquoted 'Source Sans 3' made every chart fall back to Open Sans
+
+**Attempted:** Fix a y-axis title overlapping the cohort tick labels with margins alone.
+
+**Why it didn't work:** `FONT_SANS` began with an unquoted `Source Sans 3`. A CSS family name ending in a digit is invalid unquoted, so the browser dropped the whole font-family; Plotly sized margins for Source Sans and drew wider Open Sans.
+
+**What we tried instead:** Quoted the family name in `app/constants.py`, added a 16px title standoff, verified computed font with Playwright.
+
+**Status:** Resolved
+
+**Tags:** font-family, css, plotly, source sans 3, overlap
+
 ### 2026-07-27 — "deploy" collided with an in-flight background task's uncommitted edits
 
 **Attempted:** Deploy on Shawn's request, right after spawning a background task

@@ -9,6 +9,16 @@ For things that didn't work, see FAILURES.md.
 
 ---
 
+## 2026-12-07 16:47 (wrap): Prompt B wording and display fixes
+
+**Started from:** Prompt B, job 5: the cohort chart title overlapped the axis at 375px.
+
+**Did:** PR #2 (`pb/narrow-375`). Title on two lines, pinned top, top margin 72 to 136px. Found `FONT_SANS` had an unquoted `Source Sans 3`; a family name ending in a digit is invalid CSS, so every chart fell back to Open Sans and the y-axis title landed on the tick labels. Quoted it (owner accepted). Heatmap keeps a 760px minimum in a scroll wrapper (overlapping cell-label pairs at 375: 130 to 0); y-axis title standoff 16.
+
+**State:** PR #2 open, not merged; pytest 61 pass; CI client-mode, drift x2, golden pass.
+
+**Next:** Owner merges PR #2. Remove worktree `trial-vs-repeat-pb-375` after merge.
+
 ## 2026-07-27 16:30 — Session wrap
 
 **Started from:** Shipped + live; Shawn ran `/improve` (concerns: 30-second exec
