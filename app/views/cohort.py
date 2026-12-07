@@ -45,7 +45,14 @@ def layout():
                 "Group buyers by the quarter they first bought, then watch how many "
                 "come back. The missing corner is time not yet elapsed — not failure.",
             ),
-            dcc.Graph(id="cohort-heatmap", config=CHART_CONFIG, style={"minHeight": "440px"}),
+            # Twelve quarter columns need ~40px each for their % labels. Below
+            # 760px the heatmap keeps that width and scrolls sideways (design
+            # system mobile chart rule) instead of overprinting the cells.
+            html.Div(
+                dcc.Graph(id="cohort-heatmap", config=CHART_CONFIG,
+                          style={"minHeight": "440px", "minWidth": "760px"}),
+                style={"overflowX": "auto", "WebkitOverflowScrolling": "touch"},
+            ),
             html.P(
                 "Each row is a cohort (first-purchase quarter); each column is quarters "
                 "since. Darker = more of that cohort bought again. Blank cells to the "
@@ -122,8 +129,14 @@ def _build_triangle(ret):
         )
     )
     layout = economist_layout(
-        title=dict(text="Retention by first-purchase cohort",
-                   font=dict(family=FONT_SERIF, size=22, color=INK)),
+        # The x-axis sits on top, so the title shares the top margin with the
+        # axis title and tick labels. Pin the title to the top edge and give the
+        # margin room for both, or they overlap once the chart narrows. Wrapped:
+        # as one line it is wider than the whole chart at 375px. Plotly centres a
+        # two-line title on its anchor, so the 30px pad keeps line one inside.
+        title=dict(text="Retention by<br>first-purchase cohort",
+                   font=dict(family=FONT_SERIF, size=22, color=INK),
+                   yref="container", y=1, yanchor="top", pad=dict(t=30)),
         xaxis=dict(title=dict(text="Quarters since first purchase",
                               font=dict(family=FONT_SANS, size=14, color=TEXT_SECONDARY)),
                    showgrid=False, showline=False, automargin=True, side="top",
@@ -132,11 +145,14 @@ def _build_triangle(ret):
         # but an unlabelled cohort axis leaves the reader no basis for the sizes
         # behind it. Count derived, never hard-coded.
         yaxis=dict(title=dict(text=f"First-purchase cohort (of {panel_data.N_HOUSEHOLDS:,} panel households)",
-                              font=dict(family=FONT_SANS, size=14, color=TEXT_SECONDARY)),
+                              font=dict(family=FONT_SANS, size=14, color=TEXT_SECONDARY),
+                              # Explicit gap from the cohort labels; automargin widens
+                              # the left margin to fit it.
+                              standoff=16),
                    autorange="reversed", showgrid=False, showline=False, automargin=True,
                    tickfont=dict(family=FONT_SANS, size=12, color=TEXT_SECONDARY)),
         showlegend=False,
-        margin=dict(l=140, r=24, t=72, b=48),
+        margin=dict(l=140, r=24, t=136, b=48),
     )
     fig.update_layout(**layout)
     return fig

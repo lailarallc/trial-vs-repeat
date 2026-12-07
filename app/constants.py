@@ -36,7 +36,9 @@ TOKYO_40 = LL_TOKYO       # berry
 
 # ── Typography (for Plotly) ──
 FONT_SERIF = f"{LL_SERIF}, Georgia, Times New Roman, serif"
-FONT_SANS = f"{LL_SANS}, Source Sans Pro, Helvetica Neue, Helvetica, Arial, sans-serif"
+# Quoted: "Source Sans 3" ends in a digit, so unquoted it is invalid CSS and the
+# browser drops the whole font-family, leaving Plotly's Open Sans default.
+FONT_SANS = f'"{LL_SANS}", Source Sans Pro, Helvetica Neue, Helvetica, Arial, sans-serif'
 
 # ── Trial/repeat vocabulary (Leaky Bucket's core semantics) ──────────
 # The verdict axis: a "brand" repeats (sticky, good); a "promotion" is trial-heavy
