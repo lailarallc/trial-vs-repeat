@@ -13,7 +13,7 @@ GLOSSARY = [
      "window. This is the difference between a brand and a promotion."),
     ("Repeat window",
      "How long a trier has to come back and still count as a repeat. A parameter (8, "
-     "12, 26, or 52 weeks) because categories repeat on different clocks — pantry "
+     "12, 26, or 52 weeks) because categories repeat on different clocks: pantry "
      "staples and snack bites cycle quarterly, so the default is 52 weeks."),
     ("Maturity cutoff",
      "Recent triers haven't had a full repeat window yet, so counting them would drag "
@@ -22,14 +22,14 @@ GLOSSARY = [
      "stated on the page."),
     ("Cohort retention",
      "Group households by the quarter they first bought, then track what share buy "
-     "again each later quarter. Recent cohorts have fewer observable quarters — the "
+     "again each later quarter. Recent cohorts have fewer observable quarters. The "
      "triangle shape is that right-censoring, shown rather than hidden."),
     ("Depth of repeat",
      "Among triers who had a full window, how many came back once (2×), twice or more "
-     "(3×+), or never (1× — trial only)."),
+     "(3×+), or never (1×, trial only)."),
     ("Leaky-bucket flow",
      "Each quarter, buyers flow in (new) and out (lapsed). The net line is whether the "
-     "bucket is filling or draining — penetration can rise while the bucket leaks."),
+     "bucket is filling or draining: penetration can rise while the bucket leaks."),
     ("Promotion or brand?",
      "A trial-heavy, repeat-light item is a promotion: expensive sampling that "
      "collapses when spend stops. A repeating item is a brand. The verdict flags each "

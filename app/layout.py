@@ -68,7 +68,7 @@ def _build_page_intro():
                 className="page-intro-lead",
             ),
             html.P(
-                "Repeat rate separates real adoption from expensive sampling — a brand "
+                "Repeat rate separates real adoption from expensive sampling, a brand "
                 "from a promotion. Household penetration can climb every quarter while "
                 "the bucket quietly leaks.",
                 className="page-intro-sub",
@@ -85,12 +85,12 @@ def _build_as_of_note():
         [
             html.Span(f"Panel as of {as_of}", className="as-of-chip"),
             html.Span(
-                "Synthetic Cinderhaven data — a demonstration of the method, not a "
+                "Synthetic Cinderhaven data: a demonstration of the method, not a "
                 "real brand.",
                 className="synthetic-note",
             ),
             html.Span(
-                "Household counts are a synthetic panel overlay — the warehouse "
+                "Household counts are a synthetic panel overlay. The warehouse "
                 "carries neither households nor a projection factor.",
                 className="synthetic-note",
             ),
@@ -124,7 +124,7 @@ def register_layout():
     app.layout = lailara_frame.wrap(
         inner_layout,
         tool_name="Leaky Bucket",
-        footer_note="Trial vs repeat for CPG brands — of the households that tried you, "
+        footer_note="Trial vs repeat for CPG brands: of the households that tried you, "
         "how many came back, and is penetration growth real adoption or expensive sampling.",
         no_container=True,
     )

@@ -29,7 +29,7 @@ from app.constants import (
 _WHY = (
     "Trial and penetration only tell you who came in. The bucket tells you whether "
     "they stayed. A brand whose net line sits below zero is spending to refill a "
-    "leaking bucket — the moment acquisition slows, penetration falls. The trial curve "
+    "leaking bucket: the moment acquisition slows, penetration falls. The trial curve "
     "shows acquisition speed; the flow shows whether it was worth it."
 )
 
@@ -40,7 +40,7 @@ def layout():
             view_heading(
                 "The leaky bucket",
                 "Buyers flow in and out every quarter. The net line is whether the "
-                "bucket is filling or draining — the thing penetration alone hides.",
+                "bucket is filling or draining, the thing penetration alone hides.",
             ),
             dcc.Graph(id="flow-chart", config=CHART_CONFIG, style={"minHeight": "420px"}),
             html.P(
@@ -51,7 +51,7 @@ def layout():
             dcc.Graph(id="trial-curve", config=CHART_CONFIG, style={"minHeight": "360px"}),
             html.P(
                 "Cumulative share of all panel households that had made their first-ever "
-                "purchase by each quarter — acquisition speed, before any repeat.",
+                "purchase by each quarter: acquisition speed, before any repeat.",
                 className="chart-caption",
             ),
             why_this_matters(_WHY),
@@ -146,7 +146,7 @@ def _build_trial_curve(curve):
     )
     y_max = max(y) if y else 0.1
     layout = economist_layout(
-        title=dict(text="Cumulative trial — first-ever buyers",
+        title=dict(text="Cumulative trial: first-ever buyers",
                    font=dict(family=FONT_SERIF, size=22, color=INK)),
         yaxis=dict(
             # A share is scale-invariant, but its denominator is the panel, not

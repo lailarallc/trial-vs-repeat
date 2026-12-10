@@ -45,10 +45,10 @@ _WHY = (
     "Household penetration can rise every quarter while the business quietly dies: if "
     "new buyers pour in and almost none repeat, growth is a treadmill that collapses "
     "the moment acquisition spend stops. Repeat rate is the difference between a brand "
-    "and a promotion — and it's how a launch that looked great in month one gets "
+    "and a promotion, and it's how a launch that looked great in month one gets "
     "discontinued after a 'successful' year. Industry context: trade spend runs "
-    "15–25% of gross revenue in food, and roughly 72% of US trade promotions "
-    "fail to break even — sampling that doesn't stick is the default, not the "
+    "15-25% of gross revenue in food, and roughly 72% of US trade promotions "
+    "fail to break even: sampling that doesn't stick is the default, not the "
     "exception."
 )
 
@@ -59,7 +59,7 @@ def layout():
             view_heading(
                 "Trial vs repeat: promotion or brand?",
                 "Two launches, side by side. One kept its triers. The other was "
-                "expensive sampling. Same trial story — opposite endings.",
+                "expensive sampling. Same trial story, opposite endings.",
             ),
             html.Div(id="verdict-headline", className="verdict-headline"),
             html.Div(id="verdict-cards"),
@@ -96,7 +96,7 @@ def _headline_children(vf, window_weeks, line=None, retailer=None):
     n_failed = sum(b["n_failed"] for b in burns)
 
     if len(scored) == 0:
-        lead = "No launch item matches this filter — clear the product line or retailer to compare."
+        lead = "No launch item matches this filter. Clear the product line or retailer to compare."
     elif len(brands) == 1 and len(promos) == 1:
         # The hero case (whole-brand default): name which is which so a CFO reads the
         # verdict at a glance, in product terms — not the internal SKU code.
@@ -106,13 +106,13 @@ def _headline_children(vf, window_weeks, line=None, retailer=None):
         # More than two launch items (not in the current panel) — fall back to counts.
         lead = "Some of these launches are brands; others are promotions."
     elif len(promos) == 0:
-        lead = (f"The {brands.iloc[0]['line_name']} launch kept its triers — this reads as a brand."
+        lead = (f"The {brands.iloc[0]['line_name']} launch kept its triers: this reads as a brand."
                 if len(scored) == 1
-                else "Both launches kept their triers — both read as brands.")
+                else "Both launches kept their triers: both read as brands.")
     else:
-        lead = (f"The {promos.iloc[0]['line_name']} launch didn't keep its triers — this reads as a promotion."
+        lead = (f"The {promos.iloc[0]['line_name']} launch didn't keep its triers: this reads as a promotion."
                 if len(scored) == 1
-                else "Neither launch kept its triers — both read as promotions.")
+                else "Neither launch kept its triers: both read as promotions.")
 
     standfirst = (
         html.P(
@@ -135,7 +135,7 @@ def _headline_children(vf, window_weeks, line=None, retailer=None):
             + (
                 f" Trade burn: assumed {fmt_pct(tr.TRIAL_PROMO_DEPTH, 0)} promo depth "
                 f"on the first-purchase spend of {fmt_number(n_failed)} mature triers "
-                "who never repeated — panel dollars, not universe-projected."
+                "who never repeated (panel dollars, not universe-projected)."
                 if n_failed else ""
             ),
             className="verdict-sentence",
@@ -157,7 +157,7 @@ def _cards(vf, window_weeks):
                     f"{fmt_number(row.n_mature)} mature triers · {window_weeks}w window")
         cards.append(
             metric_card(
-                label=f"{row.role.title()} launch — {row.sku_id}",
+                label=f"{row.role.title()} launch: {row.sku_id}",
                 value=value,
                 delta=row.verdict,
                 delta_class=delta_class,
@@ -198,7 +198,7 @@ def _build_scatter(vf):
                 cliponaxis=False,
                 name=row.verdict,
                 hovertemplate=(
-                    f"{row.role.title()} — {row.sku_id}<br>"
+                    f"{row.role.title()}: {row.sku_id}<br>"
                     "Trial reach %{x:.1%}<br>Repeat %{y:.1%}<extra></extra>"
                 ),
             )
@@ -243,7 +243,7 @@ def _build_scatter(vf):
     fig.add_hline(y=BRAND_REPEAT_THRESHOLD, line=dict(color=REFERENCE, width=1.5, dash="dash"))
     fig.add_annotation(
         x=0, xref="paper", y=BRAND_REPEAT_THRESHOLD, yanchor="bottom",
-        text=f"Brand line — {fmt_pct(BRAND_REPEAT_THRESHOLD, 0)} repeat",
+        text=f"Brand line: {fmt_pct(BRAND_REPEAT_THRESHOLD, 0)} repeat",
         showarrow=False, xanchor="left",
         font=dict(family=FONT_SANS, size=12, color=TEXT_SECONDARY),
     )
@@ -270,7 +270,7 @@ def register_callbacks():
             cutoff = f"Repeat window: {window} weeks. No launch item matches the current filter."
         elif immature == 0:
             cutoff = (f"Repeat window: {window} weeks. Every trier of the shown item(s) is "
-                      "fully mature — no right-censoring on this comparison.")
+                      "fully mature: no right-censoring on this comparison.")
         else:
             cutoff = (f"Repeat window: {window} weeks. {fmt_number(immature)} recent trier(s) "
                       "are still within their window and excluded (maturity cutoff).")
