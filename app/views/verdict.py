@@ -148,7 +148,7 @@ def _cards(vf, window_weeks):
     for row in vf.itertuples(index=False):
         no_data = row.verdict == tr.VERDICT_NO_DATA
         if no_data:
-            value, delta_class = "—", "delta-flat"
+            value, delta_class = "n/a", "delta-flat"
             foot = "No triers under the current product-line / retailer filter."
         else:
             value = fmt_pct(row.repeat_rate)
