@@ -29,7 +29,7 @@ from app.constants import (
 
 _WHY = (
     "A single repeat number hides who is actually sticking. Cohorting by first-purchase "
-    "quarter shows whether newer buyers behave like older ones — and the triangle's "
+    "quarter shows whether newer buyers behave like older ones, and the triangle's "
     "missing corner is the honest admission that recent cohorts haven't had time to "
     "repeat yet. Depth separates one-and-done triers from households building a habit."
 )
@@ -43,7 +43,7 @@ def layout():
             view_heading(
                 "Cohort retention",
                 "Group buyers by the quarter they first bought, then watch how many "
-                "come back. The missing corner is time not yet elapsed — not failure.",
+                "come back. The missing corner is time not yet elapsed, not failure.",
             ),
             # Twelve quarter columns need ~40px each for their % labels. Below
             # 760px the heatmap keeps that width and scrolls sideways (design
@@ -60,8 +60,8 @@ def layout():
                 className="chart-caption",
             ),
             html.P(
-                "Retention here is quarter-grain — the share of the cohort that bought "
-                "again in that quarter — and does not use the repeat-window setting. It "
+                "Retention here is quarter-grain (the share of the cohort that bought "
+                "again in that quarter) and does not use the repeat-window setting. It "
                 "answers a different question than the repeat rate on the Trial vs "
                 "Repeat tab, so the two numbers are not meant to match.",
                 className="chart-caption chart-caption--note",

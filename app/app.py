@@ -15,7 +15,7 @@ app = dash.Dash(
     __name__,
     assets_folder="../assets",
     suppress_callback_exceptions=True,
-    title="Leaky Bucket — Trial vs Repeat",
+    title="Leaky Bucket: Trial vs Repeat",
     meta_tags=[
         {"name": "viewport", "content": "width=device-width, initial-scale=1"},
         {"name": "description", "content": "Of the households that tried you, how many came back, and is penetration growth real adoption or expensive sampling?"},
