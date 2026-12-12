@@ -45,14 +45,20 @@ def layout():
                 "Group buyers by the quarter they first bought, then watch how many "
                 "come back. The missing corner is time not yet elapsed, not failure.",
             ),
-            # Twelve quarter columns need ~40px each for their % labels. Below
-            # 760px the heatmap keeps that width and scrolls sideways (design
-            # system mobile chart rule) instead of overprinting the cells.
-            html.Div(
-                dcc.Graph(id="cohort-heatmap", config=CHART_CONFIG,
-                          style={"minHeight": "440px", "minWidth": "760px"}),
-                style={"overflowX": "auto", "WebkitOverflowScrolling": "touch"},
-            ),
+            # Twelve quarter columns need ~40px each for their % labels, so the
+            # heatmap is drawn at 760px or wider. A chart fits its container at
+            # every width and never scrolls sideways (owner rulings 2026-12-11
+            # and 2026-12-12): when .cohort-swap is narrower than 760px the CSS
+            # hides the heatmap and shows #cohort-list, a phone-shaped version
+            # of the same triangle that carries every cell.
+            html.Div([
+                html.Div(
+                    dcc.Graph(id="cohort-heatmap", config=CHART_CONFIG,
+                              style={"minHeight": "440px", "minWidth": "760px"}),
+                    className="cohort-heatmap-wrap",
+                ),
+                html.Div(id="cohort-list", className="cohort-list"),
+            ], className="cohort-swap"),
             html.P(
                 "Each row is a cohort (first-purchase quarter); each column is quarters "
                 "since. Darker = more of that cohort bought again. Blank cells to the "
@@ -158,6 +164,60 @@ def _build_triangle(ret):
     return fig
 
 
+def _hex_rgb(h):
+    h = h.lstrip("#")
+    return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
+
+
+def _retention_color(v):
+    """The heatmap's own colorscale (_RETENTION_SCALE), interpolated for one value,
+    so a phone tile is shaded exactly as its heatmap cell."""
+    v = min(max(float(v), 0.0), 1.0)
+    for (p0, c0), (p1, c1) in zip(_RETENTION_SCALE, _RETENTION_SCALE[1:]):
+        if v <= p1:
+            t = 0.0 if p1 == p0 else (v - p0) / (p1 - p0)
+            a, b = _hex_rgb(c0), _hex_rgb(c1)
+            return "#" + "".join(f"{round(x + (y - x) * t):02x}" for x, y in zip(a, b))
+    return _RETENTION_SCALE[-1][1]
+
+
+def _build_cohort_list(ret):
+    """Phone-shaped triangle: one block per cohort, one shaded tile per quarter since
+    first purchase. Same cells as the heatmap; quarters not yet elapsed stay as
+    marked empty tiles so the right-censoring is still shown, not hidden."""
+    title = html.H3("Retention by first-purchase cohort", className="cohort-list-title")
+    if ret.empty:
+        return [title, html.P("No cohorts under the current filter.", className="chart-caption")]
+    cohorts = ret.drop_duplicates("cohort_qi").sort_values("cohort_qi")
+    max_offset = int(ret["offset"].max())
+    vals = {(r.cohort_label, int(r.offset)): r.retention for r in ret.itertuples()}
+    blocks = [
+        title,
+        html.P(f"Quarters since first purchase. Cohorts are of "
+               f"{panel_data.N_HOUSEHOLDS:,} panel households.", className="cohort-list-sub"),
+    ]
+    for c in cohorts.itertuples():
+        tiles = []
+        for o in range(max_offset + 1):
+            v = vals.get((c.cohort_label, o))
+            if v is None or v != v:  # missing or NaN: quarter not yet elapsed
+                tiles.append(html.Div(
+                    [html.Span(f"+{o}", className="cohort-tile-q"), html.Span("not yet")],
+                    className="cohort-tile cohort-tile--empty"))
+            else:
+                tiles.append(html.Div(
+                    [html.Span(f"+{o}", className="cohort-tile-q"),
+                     html.Span(fmt_pct(v, 0), className="cohort-tile-v")],
+                    className="cohort-tile", style={"backgroundColor": _retention_color(v)}))
+        blocks.append(html.Div(
+            [html.Div([html.Strong(c.cohort_label),
+                       html.Span(f" (n={fmt_number(c.cohort_size)})")],
+                      className="cohort-list-label"),
+             html.Div(tiles, className="cohort-tiles")],
+            className="cohort-list-row"))
+    return blocks
+
+
 def _build_depth(depth, window_weeks):
     """Vertical bars: share of mature triers at 1× / 2× / 3×+ purchases in the window."""
     order = ["1x", "2x", "3x+"]
@@ -197,6 +257,7 @@ def _build_depth(depth, window_weeks):
 def register_callbacks():
     @callback(
         Output("cohort-heatmap", "figure"),
+        Output("cohort-list", "children"),
         Output("depth-chart", "figure"),
         Output("depth-note", "children"),
         Input("filter-state", "data"),
@@ -212,4 +273,4 @@ def register_callbacks():
             f"Depth counts only the {fmt_number(depth['n_mature'])} triers whose "
             f"{window}-week window has fully elapsed (maturity cutoff applied)."
         )
-        return _build_triangle(ret), _build_depth(depth, window), note
+        return _build_triangle(ret), _build_cohort_list(ret), _build_depth(depth, window), note

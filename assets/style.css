@@ -751,3 +751,58 @@ html, body {
     margin: 2px 0 0;
     /* measure inherited from .glossary-list column edge */
 }
+
+/* Cohort triangle that fits its container at every width (owner rulings,
+   2026-12-11 and 2026-12-12): when .cohort-swap is narrower than the heatmap's
+   760px, the heatmap is swapped for one block per cohort with a shaded tile per
+   quarter. Every cell is kept; nothing scrolls sideways at any width. */
+.cohort-swap { container-type: inline-size; }
+.cohort-list { display: none; }
+@container (max-width: 759.98px) {
+    .cohort-heatmap-wrap { display: none; }
+    .cohort-list { display: block; margin: 0 0 8px; }
+}
+.cohort-list-title {
+    font-family: var(--ll-serif);
+    font-size: 22px;
+    font-weight: 400;
+    color: var(--ll-ink, #0d0d0d);
+    margin: 8px 0 4px;
+}
+.cohort-list-sub {
+    font-family: var(--ll-sans);
+    font-size: 13px;
+    color: var(--ll-london-35, #595959);
+    margin: 0 0 12px;
+}
+.cohort-list-row { margin: 0 0 14px; }
+.cohort-list-label {
+    font-family: var(--ll-sans);
+    font-size: 14px;
+    color: var(--ll-ink, #0d0d0d);
+    margin: 0 0 6px;
+}
+.cohort-list-label span { color: var(--ll-london-35, #595959); }
+.cohort-tiles {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 4px;
+}
+.cohort-tile {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 4px;
+    padding: 6px 8px;
+    font-family: var(--ll-sans);
+    font-size: 13px;
+    color: var(--ll-ink, #0d0d0d);
+    border-radius: 2px;
+}
+.cohort-tile-q { color: var(--ll-ink, #0d0d0d); opacity: 0.75; font-size: 12px; }
+.cohort-tile-v { font-weight: 700; }
+.cohort-tile--empty {
+    border: 1px dashed var(--ll-separator, #e0e0e0);
+    color: var(--ll-london-35, #595959);
+    font-size: 12px;
+}
