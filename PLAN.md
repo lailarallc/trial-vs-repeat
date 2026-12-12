@@ -95,8 +95,6 @@ Visualizations get reviewed in their own slice, not deferred to polish.
       seeds, deterministic figures); document the panel interface #4 relies on.
 - [ ] Vendor/reuse Spin Rate's shared chart template, design tokens, and
       header/footer chrome. Apply LAILARA_DESIGN_SYSTEM.md. Don't rebuild.
-- [ ] Pull in the UCI Report 1 cohort machinery (`online-retail-analysis`);
-      don't re-derive it.
 
 **Slice 1 — metric core (tested)**
 - [ ] Trial rate (cumulative first-ever-buyer curve).
@@ -216,14 +214,14 @@ Track when this project was reviewed and improved via /improve.
 `cinderhaven-household-panel` is vendored separately by this repo and by
 Decompose, and the two copies have diverged. Decompose's `get_buyer_flow()`
 ends by scaling `PROJECTED_FLOW_COLUMNS` by the brand projection factor
-k (~166.5); this repo's copy has no `get_projection_factor` at all.
+k (~164.07, the July re-anchor to verified CY2025); this repo's copy has no `get_projection_factor` at all.
 
 - This repo: `metrics.py` md5 `db5a405`, 104 lines, raw panel counts, int64.
 - Decompose: `metrics.py` md5 `2c3037f`, 126 lines, projected, float64.
 
 `buyer_flow()` here recomputes from `panel.get_transactions()` (always raw), so
 running against the projected panel yields raw ints from this repo and
-projected floats from the package — a 166x value difference, not a dtype nit.
+projected floats from the package — a ~164x value difference, not a dtype nit.
 `test_whole_brand_flow_mirrors_panel` is the only detector; it now fails with an
 explicit provenance message instead of a dtype error.
 

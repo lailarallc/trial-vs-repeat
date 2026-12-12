@@ -79,9 +79,13 @@ Each entry:
 
 ### 2026-07-28 — Panel-measured households, not brand-scale
 - **Decision:** This tool reports **panel-measured** household counts. It does not
-  apply the panel's brand projection factor k (~166.5). Ratified after the fact —
+  apply the panel's brand projection factor k (~164.07; see 2026-12-12). Ratified after the fact —
   the choice was made implicitly and is written down here so it stops being
   accidental.
+- **SUPERSEDED in part (2026-12-12):** the "no absolute dollar figure anywhere" premise
+  below no longer holds: since c978adc (2026-07-30) the verdict shows an in-panel
+  trade-burn dollar figure, and that figure stays. The panel-measured ruling itself
+  stands. See 2026-12-12 "Trade-burn dollar figure stays".
 - **Why it's a choice and not a defect:** the tool displays **no absolute dollar
   figure anywhere** — zero literal `$` in `app/views/` or `app/layout.py`. Nothing
   in it is brand-scale, so there is no sibling view for panel-scale counts to be
@@ -113,7 +117,7 @@ Each entry:
   state it (`flow.py` ×2, `cohort.py` ×1), deriving the count from
   `panel_data.N_HOUSEHOLDS` rather than hard-coding it.
 - **Do not:** "fix" the counts by multiplying by k without a rendered review of all
-  three charts and Shawn's sign-off — it is a 166x move on a live CFO-facing tool.
+  three charts and Shawn's sign-off — it is a ~164x move on a live CFO-facing tool.
 - **Known and deliberately not solved here:** there is no canonical
   `cinderhaven-household-panel` repo. It exists as two vendored copies at two
   versions, which is why 0.1.0 and 0.2.0 are both "current". Same vendoring problem
@@ -145,6 +149,30 @@ Each entry:
 - **Safe default taken:** did not edit the 2026-07-28 entry or any figure; corrected only
   the `buyer_flow` docstring that repeated the stale claim. Whether a panel-dollar figure
   should sit in a $25M-brand story is logged for the owner (HANDOFF, Needs you).
+
+### 2026-12-12 — Projection factor k is ~164.07
+- **Decision:** k is ~164.07, as in `pyproject.toml`: the July re-anchor to verified
+  CY2025, same as Decompose's panel. The ~166.5 citations in the 2026-07-28 entry and
+  PLAN "Panel vendoring divergence" were stale and now read ~164.07 (and ~164x).
+- **No figure moves:** this tool does not apply k (panel-measured ruling, 2026-07-28);
+  docs only. Owner ruling via NEEDS-YOU #12.
+
+### 2026-12-12 — Trade-burn dollar figure stays
+- **Decision:** keep the in-panel trade-burn dollar figure the verdict has shown since
+  c978adc (2026-07-30). The 2026-07-28 "no dollar figure anywhere" premise is marked
+  superseded in place; the panel-measured ruling stands.
+- **No figure moves:** docs only. Owner ruling via NEEDS-YOU #13.
+
+### 2026-12-12 — client-mode CI installs lailara_engagement from the org
+- **Decision:** `client-mode.yml` installs `lailara_engagement` from
+  `lailarallc/lailara-engagement` @ v0.2.2 with the org-level `LAILARA_ENGAGEMENT_TOKEN`
+  (same secret, same token-URL form). `MsShawnP/lailara-engagement` already redirects
+  there (checked with `gh api`, tag v0.2.2 present), so the install resolves to the same
+  code. Comment and step name now say v0.2.2; the empty-token error points at the org
+  secret, not a repo-level `gh secret set`.
+- **Call made without the owner:** no other fleet repo's client-mode.yml uses the
+  `lailarallc/` URL yet (all ~20 still say `MsShawnP/`), so there was no org pattern to
+  copy; kept their exact line and changed only the owner. Reversible.
 
 ---
 

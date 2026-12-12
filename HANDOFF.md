@@ -9,6 +9,22 @@ For things that didn't work, see FAILURES.md.
 
 ---
 
+## 2026-12-12 (NEEDS-YOU batch): owner rulings applied
+
+- 2026-12-12 #12: k is ~164.07 (pyproject); DECISIONS 07-28 and PLAN "Panel vendoring
+  divergence" no longer say ~166.5. Docs only, no figure moves (tool does not apply k).
+- 2026-12-12 #13: trade-burn $ figure stays; DECISIONS 07-28 "no dollar figure" premise
+  marked superseded, pointing at c978adc (07-30). Docs only, no figure moves.
+- 2026-12-12 #19: client-mode.yml installs lailara_engagement from
+  `lailarallc/lailara-engagement` @ v0.2.2 with the org secret; comment/step name fixed.
+- 2026-12-12 #67: removed the PLAN Slice 0 item pointing at archived
+  `online-retail-analysis`. CLAUDE.md "Reuse the UCI Report 1 cohort machinery" still
+  names it; left for the owner (project instructions).
+- 2026-12-12 #24: container hardening is on its own branch
+  `claude/container-hardening-2026-12-12` (feeds the Fly deploy).
+
+---
+
 ## 2026-12-11 (/improve batch): numpy deprecation fix, docs brought current
 
 **Started from:** origin/main `38d2919`. PR #2 from the 12-07 entry has merged; the
