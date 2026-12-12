@@ -21,7 +21,16 @@ STICKY = "CHP-PS-010"
 class TestMaturityCutoff:
     def test_cutoff_date_is_as_of_minus_window(self):
         s = tr.repeat_summary(52)
-        assert s["maturity_cutoff_date"] == AS_OF - pd.Timedelta(weeks=52)
+        assert s["maturity_cutoff_date"] == AS_OF - pd.Timedelta(52 * 7, unit="D")
+
+    def test_window_builds_without_numpy_timedelta_deprecation(self, recwarn):
+        # pd.Timedelta(weeks=...) warns under pandas 2.3 + numpy >=2.5, and numpy has
+        # said that warning becomes an error. Every repeat number goes through
+        # _window, so it must build cleanly and keep its value.
+        win = tr._window(52)
+        assert win == pd.Timedelta(364, unit="D")
+        deprecations = [w for w in recwarn if issubclass(w.category, DeprecationWarning)]
+        assert not deprecations, f"_window raised: {[str(w.message) for w in deprecations]}"
 
     def test_recent_triers_are_excluded_as_immature(self):
         # Brand-level with a 52-week window: households whose first-ever brand purchase

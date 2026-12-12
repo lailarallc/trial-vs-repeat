@@ -84,7 +84,7 @@ def compute_trial_repeat(tx: pd.DataFrame, window_weeks: int, as_of: pd.Timestam
     trier repeats if any purchase is strictly after their first and within the
     window.
     """
-    win = pd.Timedelta(weeks=window_weeks)
+    win = pd.Timedelta(window_weeks, unit="W")  # not weeks=: numpy >=2.5 deprecation
     fp = (tx.sort_values("purchase_date", kind="stable")
           .drop_duplicates("household_id", keep="first")[["household_id", "purchase_date"]]
           .rename(columns={"purchase_date": "first_date"}))

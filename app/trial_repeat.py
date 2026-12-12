@@ -53,7 +53,10 @@ def _first_purchase(tx: pd.DataFrame) -> pd.DataFrame:
 
 
 def _window(weeks: int) -> pd.Timedelta:
-    return pd.Timedelta(weeks=weeks)
+    # Positional value + unit, not the weeks= keyword: under pandas 2.3 with numpy
+    # >=2.5 the keyword path goes through a generic-unit timedelta that numpy has
+    # deprecated and will turn into an error. Same value either way.
+    return pd.Timedelta(weeks, unit="W")
 
 
 def _mature_triers(fp: pd.DataFrame, win: pd.Timedelta) -> pd.DataFrame:
