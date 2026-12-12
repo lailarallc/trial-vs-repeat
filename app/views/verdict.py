@@ -63,7 +63,16 @@ def layout():
             ),
             html.Div(id="verdict-headline", className="verdict-headline"),
             html.Div(id="verdict-cards"),
-            dcc.Graph(id="verdict-chart", config=CHART_CONFIG, style={"minHeight": "440px"}),
+            # Narrow containers get a version with two-line point labels: at
+            # one line, the rightmost label runs past the chart's right edge
+            # below ~430px (owner ruling 2026-12-12: a cut-off label fails).
+            # assets/style.css shows one version by container width.
+            html.Div([
+                html.Div(dcc.Graph(id="verdict-chart", config=CHART_CONFIG,
+                                   style={"minHeight": "440px"}), className="narrow-swap-wide"),
+                html.Div(dcc.Graph(id="verdict-chart-narrow", config=CHART_CONFIG,
+                                   style={"minHeight": "440px"}), className="narrow-swap-narrow"),
+            ], className="narrow-swap"),
             html.P(
                 "Each launch item plotted by how many households tried it (across) and "
                 "how many came back within the repeat window (up). Above the dashed "
@@ -175,8 +184,11 @@ def _cards(vf, window_weeks):
     )
 
 
-def _build_scatter(vf):
+def _build_scatter(vf, narrow=False):
     """Trial reach (x) vs repeat rate (y) per launch item, with the brand-line marked.
+
+    narrow=True puts each point label on two lines (verdict, then item) so the
+    rightmost label fits a phone-width chart. Same points, same text.
 
     Items with no data under the current filter are omitted (they have no meaningful
     trial-reach/repeat point), never plotted at the origin as if they failed.
@@ -192,7 +204,8 @@ def _build_scatter(vf):
                 y=[row.repeat_rate],
                 mode="markers+text",
                 marker=dict(size=22, color=color, line=dict(color=INK, width=1)),
-                text=[f"  <b>{row.role.title()} ({row.sku_id})</b>"],
+                text=[f"  <b>{row.role.title()}</b><br>  <b>({row.sku_id})</b>" if narrow
+                      else f"  <b>{row.role.title()} ({row.sku_id})</b>"],
                 textposition="middle right",
                 textfont=dict(family=FONT_SANS, size=12, color=INK),
                 cliponaxis=False,
@@ -230,7 +243,9 @@ def _build_scatter(vf):
             title=dict(text=f"Trial reach<br>(share of {panel_data.N_HOUSEHOLDS:,} panel households)",
                        font=dict(family=FONT_SANS, size=14, color=TEXT_SECONDARY)),
             showgrid=False, showline=True, linecolor=REFERENCE, automargin=True,
-            tickformat=".0%", range=[0, x_max * 1.35 if x_max else 0.3],
+            # Narrow: a little more room right of the rightmost point for its
+            # label (two lines still run 2px past the edge at 320px).
+            tickformat=".0%", range=[0, x_max * (1.5 if narrow else 1.35) if x_max else 0.3],
             tickfont=dict(family=FONT_SANS, size=12, color=TEXT_SECONDARY),
         ),
         yaxis=pct_yaxis(y_max, title="Repeat rate"),
@@ -255,6 +270,7 @@ def register_callbacks():
         Output("verdict-headline", "children"),
         Output("verdict-cards", "children"),
         Output("verdict-chart", "figure"),
+        Output("verdict-chart-narrow", "figure"),
         Output("verdict-cutoff-note", "children"),
         Input("filter-state", "data"),
     )
@@ -278,5 +294,6 @@ def register_callbacks():
             _headline_children(vf, window, line, retailer),
             _cards(vf, window),
             _build_scatter(vf),
+            _build_scatter(vf, narrow=True),
             cutoff,
         )

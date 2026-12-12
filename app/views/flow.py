@@ -48,7 +48,16 @@ def layout():
                 "Below zero: households that lapsed. The line is the net change.",
                 className="chart-caption",
             ),
-            dcc.Graph(id="trial-curve", config=CHART_CONFIG, style={"minHeight": "360px"}),
+            # Narrow containers get a version with the title on two lines: on
+            # one line it runs past the chart's right edge below ~360px (owner
+            # ruling 2026-12-12: a cut-off title fails). assets/style.css shows
+            # one version by container width.
+            html.Div([
+                html.Div(dcc.Graph(id="trial-curve", config=CHART_CONFIG,
+                                   style={"minHeight": "360px"}), className="narrow-swap-wide"),
+                html.Div(dcc.Graph(id="trial-curve-narrow", config=CHART_CONFIG,
+                                   style={"minHeight": "360px"}), className="narrow-swap-narrow"),
+            ], className="narrow-swap"),
             html.P(
                 "Cumulative share of all panel households that had made their first-ever "
                 "purchase by each quarter: acquisition speed, before any repeat.",
@@ -126,7 +135,9 @@ def _build_flow(flow):
     return fig
 
 
-def _build_trial_curve(curve):
+def _build_trial_curve(curve, narrow=False):
+    """Cumulative trial curve. narrow=True wraps the title onto two lines and
+    makes room for it, so it fits a phone-width chart."""
     x = curve["quarter_label"].tolist()
     y = curve["cumulative_trial_rate"].tolist()
     triers = curve["cumulative_triers"].tolist()
@@ -146,7 +157,8 @@ def _build_trial_curve(curve):
     )
     y_max = max(y) if y else 0.1
     layout = economist_layout(
-        title=dict(text="Cumulative trial: first-ever buyers",
+        title=dict(text=("Cumulative trial:<br>first-ever buyers" if narrow
+                         else "Cumulative trial: first-ever buyers"),
                    font=dict(family=FONT_SERIF, size=22, color=INK)),
         yaxis=dict(
             # A share is scale-invariant, but its denominator is the panel, not
@@ -159,7 +171,7 @@ def _build_trial_curve(curve):
             tickfont=dict(family=FONT_SANS, size=12, color=TEXT_SECONDARY),
         ),
         showlegend=False,
-        margin=dict(l=64, r=24, t=64, b=44),
+        margin=dict(l=64, r=24, t=96 if narrow else 64, b=44),
     )
     fig.update_layout(**layout)
     return fig
@@ -169,6 +181,7 @@ def register_callbacks():
     @callback(
         Output("flow-chart", "figure"),
         Output("trial-curve", "figure"),
+        Output("trial-curve-narrow", "figure"),
         Input("filter-state", "data"),
     )
     def _update(filter_json):
@@ -178,4 +191,4 @@ def register_callbacks():
         sku = panel_data.scope_sku(scope)
         flow = panel_data.get_flow(line, retailer, sku)
         curve = panel_data.trial_curve(line, retailer, sku)
-        return _build_flow(flow), _build_trial_curve(curve)
+        return _build_flow(flow), _build_trial_curve(curve), _build_trial_curve(curve, narrow=True)

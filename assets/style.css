@@ -806,3 +806,13 @@ html, body {
     color: var(--ll-london-35, #595959);
     font-size: 12px;
 }
+
+/* Charts with a narrow version (owner ruling 2026-12-12: a cut-off title or
+   label fails at any width). Below a 520px container the narrow version
+   (two-line labels or title, same data) replaces the wide one. */
+.narrow-swap { container-type: inline-size; }
+.narrow-swap-narrow { display: none; }
+@container (max-width: 519.98px) {
+    .narrow-swap-wide { display: none; }
+    .narrow-swap-narrow { display: block; }
+}

@@ -107,3 +107,30 @@ def test_cohort_phone_tiles_use_the_heatmap_colorscale():
     assert cohort._retention_color(0).lower() == CANVAS.lower()
     assert cohort._retention_color(0.15).lower() == HK_85.lower()
     assert cohort._retention_color(1).lower() == HK_35.lower()
+
+
+# ── Narrow versions (owner ruling 2026-12-12: a cut-off title or label fails) ─
+def test_verdict_narrow_version_keeps_every_point_with_two_line_labels():
+    vf = panel_data.item_verdict(52, TH)
+    wide, narrow = verdict._build_scatter(vf), verdict._build_scatter(vf, narrow=True)
+    assert len(wide.data) == len(narrow.data)
+    for w, n in zip(wide.data, narrow.data):
+        assert list(w.x) == list(n.x) and list(w.y) == list(n.y)
+        assert "<br>" not in w.text[0] and "<br>" in n.text[0]
+        # Same words, only the line break differs.
+        assert n.text[0].replace("</b><br>  <b>", " ") == w.text[0]
+
+
+def test_trial_curve_narrow_version_wraps_title_and_keeps_data():
+    curve = panel_data.trial_curve()
+    wide, narrow = flow._build_trial_curve(curve), flow._build_trial_curve(curve, narrow=True)
+    assert list(wide.data[0].y) == list(narrow.data[0].y)
+    assert "<br>" not in wide.layout.title.text and "<br>" in narrow.layout.title.text
+    assert narrow.layout.margin.t > wide.layout.margin.t
+
+
+def test_depth_chart_narrow_version_wraps_title_and_keeps_data():
+    depth = panel_data.depth_of_repeat(52)
+    wide, narrow = cohort._build_depth(depth, 52), cohort._build_depth(depth, 52, narrow=True)
+    assert list(wide.data[0].y) == list(narrow.data[0].y)
+    assert "<br>" in narrow.layout.title.text and "<br>" not in wide.layout.title.text
