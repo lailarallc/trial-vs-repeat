@@ -174,6 +174,17 @@ Each entry:
   `lailarallc/` URL yet (all ~20 still say `MsShawnP/`), so there was no org pattern to
   copy; kept their exact line and changed only the owner. Reversible.
 
+### 2026-12-12 — Container runs as non-root, base image pinned by digest
+- **Decision:** on branch `claude/container-hardening-2026-12-12` (feeds the Fly deploy,
+  so not on the improve branch): `FROM python:3.11-slim@sha256:70328419…` (the tag's
+  multi-arch index digest, read from the Docker Hub registry and the Hub tag API on
+  2026-12-12, both agreeing) and `USER appuser` (uid 10001, Decompose's pattern).
+- **Calls made without the owner:** pinned the index digest, not the amd64 manifest, so
+  the pin stays valid if Fly builds on another arch. Not built locally (docker broken on
+  this machine); the first deploy is the build check. Reversible.
+- **Do not:** add a step that writes under `/app` at runtime without a `chown`; the
+  process no longer owns it. Refresh the digest deliberately, not via a floating tag.
+
 ---
 
 ## Visualization

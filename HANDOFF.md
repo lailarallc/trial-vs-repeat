@@ -20,8 +20,10 @@ For things that didn't work, see FAILURES.md.
 - 2026-12-12 #67: removed the PLAN Slice 0 item pointing at archived
   `online-retail-analysis`. CLAUDE.md "Reuse the UCI Report 1 cohort machinery" still
   names it; left for the owner (project instructions).
-- 2026-12-12 #24: container hardening is on its own branch
-  `claude/container-hardening-2026-12-12` (feeds the Fly deploy).
+- 2026-12-12 #24: container runs as non-root `appuser` and `python:3.11-slim` is pinned
+  by digest, on its own branch `claude/container-hardening-2026-12-12` (worktree
+  `trial-vs-repeat-container-hardening-2026-12-12`; feeds the Fly deploy). Not built
+  locally (docker broken); owner merges, first deploy is the build check.
 
 ---
 
