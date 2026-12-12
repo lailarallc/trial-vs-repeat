@@ -29,6 +29,16 @@ shouldn't re-attempt dead ends because the lesson got lost.
 
 [New entries get added here, most recent at the top]
 
+### 2026-12-11 — Baseline test logs written to the shared scratchpad root
+
+**Attempted:** Capture baseline CI output to `base_*.txt` in the session scratchpad during the /improve batch.
+
+**Why it didn't work:** The scratchpad root is shared by every sibling agent in the batch. Five files (`base_drift/guard/golden/client/full.txt`) may have overwritten another repo's baseline logs of the same name.
+
+**What we tried instead:** Re-ran the baseline into a private `scratchpad/tvr/` subdir and used only those logs. Reported the possible overwrite to the orchestrator.
+
+**Status:** Resolved for this repo; sibling impact unknown. **Tags:** scratchpad, batch, parallel agents, logs
+
 ### 2026-12-07 — Unquoted 'Source Sans 3' made every chart fall back to Open Sans
 
 **Attempted:** Fix a y-axis title overlapping the cohort tick labels with margins alone.

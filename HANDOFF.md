@@ -9,6 +9,52 @@ For things that didn't work, see FAILURES.md.
 
 ---
 
+## 2026-12-11 (/improve batch): numpy deprecation fix, docs brought current
+
+**Started from:** origin/main `38d2919`. PR #2 from the 12-07 entry has merged; the
+`trial-vs-repeat-pb-375` worktree is gone. Review was overdue since 2026-10-27.
+
+**Branch:** `claude/improve-2026-12-11`, worktree
+`C:\Users\mssha\projects\published\trial-vs-repeat-improve-2026-12-11`. Local commits
+only: not pushed, not merged. A push to main deploys to Fly, so the owner merges.
+
+**Did:**
+- `_window` and `client_mode.compute_trial_repeat` build the window as
+  `pd.Timedelta(N, unit="W")`. The `weeks=` form warns under pandas 2.3 + numpy >=2.5
+  (65 warnings per run) and numpy says it will error. Two regression tests, both
+  verified red on the old form.
+- `buyer_flow` docstring no longer claims the tool shows no dollar figure.
+- ruff E702 x3 in `client_mode.py`.
+- gitleaks: history (61 commits) and tree clean.
+- ce-code-review (report-only, 6 reviewers): 0 P0-P2; 1 P3 kept after the gate (client
+  mode had no warning guard) and fixed; the rest P3 advisory at anchor 25-50.
+
+**State:** drift gate clean; golden 1 pass; client-mode 10 pass; full suite 63 pass,
+0 warnings; ruff clean on app/tests/client_mode/wsgi/scripts.
+
+**Catch-up (not logged here before):** 2026-07-28 to 11-05 landed panel-basis labels,
+trade-burn dollarization (07-30), Fly auto-deploy on push (07-30), vendored canon +
+drift gate (08-01, refreshed 10-01), client mode + CI (08-05 to 08-10), frame v1.5.x
+fonts (08-26), OG card (09-05), gitleaks pre-commit (09-23), scale-to-zero (11-05).
+See `git log`.
+
+**Needs you:**
+1. Merge `claude/improve-2026-12-11` (deploys to Fly on push). Until then the live
+   image will break when numpy turns the deprecation into an error.
+2. Ruling: DECISIONS 2026-07-28 says the tool shows no dollar figure; the verdict has
+   shown an in-panel trade-burn dollar since 07-30. Keep it as is, or re-rule.
+3. Container hardening (non-root user, pin `python:3.11-slim` by digest), deferred
+   since 07-27. Changes the production image.
+4. `client-mode.yml` installs `lailara_engagement` from `MsShawnP/lailara-engagement`
+   (pre-org owner) via the token URL; its comment says v0.2.1 but it pins v0.2.2. CI
+   passes; credential path left unchanged.
+5. k is cited as ~166.5 in DECISIONS (07-28) and PLAN "Panel vendoring divergence",
+   ~164.07 in pyproject.toml. History text not edited; confirm which stands.
+
+**Next:** owner merges; next review 2027-01-08.
+
+---
+
 ## 2026-12-07 16:47 (wrap): Prompt B wording and display fixes
 
 **Started from:** Prompt B, job 5: the cohort chart title overlapped the axis at 375px.

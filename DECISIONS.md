@@ -120,6 +120,32 @@ Each entry:
   as `lailara-frame`'s copies; belongs in that later pass. See PLAN.md "Panel
   vendoring divergence".
 
+### 2026-12-11 — Build every repeat window as `pd.Timedelta(N, unit="W")`
+- **Decision:** The repeat window is constructed positionally with a unit, never with the
+  `weeks=` / `days=` keywords or a string such as `"52W"`.
+- **Why:** Under pandas 2.3.3 + numpy 2.5.1 all three of those forms emit numpy's
+  "generic unit" DeprecationWarning (probed 2026-12-11; positional + unit and
+  `np.timedelta64` do not). numpy says the warning becomes an error, and CI/Docker install
+  unpinned numpy, so the next numpy release would stop every repeat number. Same value
+  either way (52 W == 364 D). Made by the /improve batch without the owner; reversible.
+- **Scope:** every place this repo (outside vendored `packages/`) builds a Timedelta:
+  `app/trial_repeat._window` (feeds `repeat_summary`, `failed_trial_burn`,
+  `depth_of_repeat`), `client_mode.compute_trial_repeat`, and test oracles in
+  `tests/test_trial_repeat.py` / `tests/test_client_mode.py`. Guarded by
+  `test_window_builds_without_numpy_timedelta_deprecation` in both test files.
+- **Do not:** add a `pd.Timedelta(weeks=|days=|hours=...)` or string-form Timedelta in
+  `app/`, `client_mode.py`, `scripts/` or `tests/`; grep for `Timedelta(` before merging
+  any change that adds one. The two guard tests only see the two existing call sites.
+
+### 2026-12-11 — Note on "Panel-measured households" (2026-07-28): its premise changed
+- **Fact:** That entry's "Why" says the tool displays no absolute dollar figure anywhere.
+  Since c978adc (2026-07-30) the verdict shows a trade-support burn in dollars. It is
+  in-panel and labelled "panel dollars, not universe-projected", so it does not contradict
+  the panel-measured ruling, but the stated reason for the ruling no longer holds.
+- **Safe default taken:** did not edit the 2026-07-28 entry or any figure; corrected only
+  the `buyer_flow` docstring that repeated the stale claim. Whether a panel-dollar figure
+  should sit in a $25M-brand story is logged for the owner (HANDOFF, Needs you).
+
 ---
 
 ## Visualization
