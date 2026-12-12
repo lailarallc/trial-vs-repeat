@@ -134,3 +134,14 @@ def test_depth_chart_narrow_version_wraps_title_and_keeps_data():
     wide, narrow = cohort._build_depth(depth, 52), cohort._build_depth(depth, 52, narrow=True)
     assert list(wide.data[0].y) == list(narrow.data[0].y)
     assert "<br>" in narrow.layout.title.text and "<br>" not in wide.layout.title.text
+
+
+def test_trial_curve_narrow_labels_alternate_above_and_below():
+    curve = panel_data.trial_curve()
+    narrow = flow._build_trial_curve(curve, narrow=True)
+    pos = list(narrow.data[0].textposition)
+    assert len(pos) == len(narrow.data[0].y)  # every point still labelled
+    assert all(a != b for a, b in zip(pos, pos[1:]))  # neighbours on opposite sides
+    assert all(p.endswith("center") for p in pos)  # still centred on its own point
+    assert [t.strip() for t in narrow.data[0].text] == list(flow._build_trial_curve(curve).data[0].text)
+    assert flow._build_trial_curve(curve).data[0].textposition == "top center"
