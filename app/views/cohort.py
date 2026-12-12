@@ -46,17 +46,19 @@ def layout():
                 "come back. The missing corner is time not yet elapsed, not failure.",
             ),
             # Twelve quarter columns need ~40px each for their % labels, so the
-            # heatmap is drawn at 760px or wider. At 640px and below charts never
-            # scroll sideways (design system chart rule, 2026-12-11): the CSS
-            # hides this wrapper there and shows #cohort-list, a phone-shaped
-            # version of the same triangle that carries every cell.
-            html.Div(
-                dcc.Graph(id="cohort-heatmap", config=CHART_CONFIG,
-                          style={"minHeight": "440px", "minWidth": "760px"}),
-                className="cohort-heatmap-wrap",
-                style={"overflowX": "auto", "WebkitOverflowScrolling": "touch"},
-            ),
-            html.Div(id="cohort-list", className="cohort-list"),
+            # heatmap is drawn at 760px or wider. A chart fits its container at
+            # every width and never scrolls sideways (owner rulings 2026-12-11
+            # and 2026-12-12): when .cohort-swap is narrower than 760px the CSS
+            # hides the heatmap and shows #cohort-list, a phone-shaped version
+            # of the same triangle that carries every cell.
+            html.Div([
+                html.Div(
+                    dcc.Graph(id="cohort-heatmap", config=CHART_CONFIG,
+                              style={"minHeight": "440px", "minWidth": "760px"}),
+                    className="cohort-heatmap-wrap",
+                ),
+                html.Div(id="cohort-list", className="cohort-list"),
+            ], className="cohort-swap"),
             html.P(
                 "Each row is a cohort (first-purchase quarter); each column is quarters "
                 "since. Darker = more of that cohort bought again. Blank cells to the "

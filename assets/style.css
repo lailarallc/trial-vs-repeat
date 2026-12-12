@@ -752,11 +752,13 @@ html, body {
     /* measure inherited from .glossary-list column edge */
 }
 
-/* Cohort triangle on phones (design system chart rule, 2026-12-11): at 640px and
-   below the 760px heatmap is swapped for one block per cohort with a shaded tile
-   per quarter. Every cell is kept; nothing scrolls sideways. */
+/* Cohort triangle that fits its container at every width (owner rulings,
+   2026-12-11 and 2026-12-12): when .cohort-swap is narrower than the heatmap's
+   760px, the heatmap is swapped for one block per cohort with a shaded tile per
+   quarter. Every cell is kept; nothing scrolls sideways at any width. */
+.cohort-swap { container-type: inline-size; }
 .cohort-list { display: none; }
-@media (max-width: 640px) {
+@container (max-width: 759.98px) {
     .cohort-heatmap-wrap { display: none; }
     .cohort-list { display: block; margin: 0 0 8px; }
 }
