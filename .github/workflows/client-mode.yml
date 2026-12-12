@@ -3,8 +3,8 @@ name: client-mode
 # Runs the client-mode suite (checklist §6), which imports lailara_engagement.
 # The lib is installed from the private lailarallc/lailara-engagement repo pinned
 # to v0.2.2 via the org-level LAILARA_ENGAGEMENT_TOKEN secret (fine-grained,
-# read-only). This is the ONLY job that depends on the PAT; the demo golden gate stays credential-free, so a token
-# expiry degrades client-mode coverage without ever reddening the demo invariant.
+# read-only). This is the ONLY job that depends on the PAT; the demo golden
+# gate stays credential-free, so a token expiry degrades client-mode coverage without ever reddening the demo invariant.
 
 on:
   push:

@@ -18,8 +18,8 @@ For things that didn't work, see FAILURES.md.
 - 2026-12-12 #19: client-mode.yml installs lailara_engagement from
   `lailarallc/lailara-engagement` @ v0.2.2 with the org secret; comment/step name fixed.
 - 2026-12-12 #67: removed the PLAN Slice 0 item pointing at archived
-  `online-retail-analysis`. CLAUDE.md "Reuse the UCI Report 1 cohort machinery" still
-  names it; left for the owner (project instructions).
+  `online-retail-analysis`, and (after code review) the same pointer in CLAUDE.md
+  "Building and proposing".
 - 2026-12-12 #24: container runs as non-root `appuser` and `python:3.11-slim` is pinned
   by digest, on its own branch `claude/container-hardening-2026-12-12` (worktree
   `trial-vs-repeat-container-hardening-2026-12-12`; feeds the Fly deploy). Not built
@@ -59,6 +59,7 @@ See `git log`.
 **Needs you:**
 1. Merge `claude/improve-2026-12-11` (deploys to Fly on push). Until then the live
    image will break when numpy turns the deprecation into an error.
+(Items 2-5: DONE 2026-12-12 as #13, #24, #19, #12; see the entry above.)
 2. Ruling: DECISIONS 2026-07-28 says the tool shows no dollar figure; the verdict has
    shown an in-panel trade-burn dollar since 07-30. Keep it as is, or re-rule.
 3. Container hardening (non-root user, pin `python:3.11-slim` by digest), deferred
