@@ -376,3 +376,15 @@ reuse — largely the UCI cohort approach pointed at the existing panel — the
 cheapest build in the series and the last one.
 
 ---
+
+## 2026-12-12 17:35
+
+**What changed:** Cohort heatmap fits its container at every width (PR #5, merged 7183329): per-cohort list below a 760px container, all 144 cells.
+
+**Why:** Owner rulings 2026-12-11 and 2026-12-12: a chart never scrolls sideways at any width; the design-system rule now says so (lailara-design-system#2, merged d595d8c).
+
+**State:** Live on Fly v26; live check passed at 375, 700 and 1440 on all tabs. PR #7 (ruling 4: cut-off labels and titles below a 520px container) is open, CI green, not merged.
+
+**Next:** Shawn reviews PR #7 and rules whether touching cumulative-trial point labels at 375 count under ruling 4.
+
+---
