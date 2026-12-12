@@ -147,8 +147,17 @@ def _build_trial_curve(curve, narrow=False):
             x=x, y=y, mode="lines+markers+text", name="Cumulative trial",
             line=dict(color=TRIAL_COLOR, width=3),
             marker=dict(size=7, color=TRIAL_COLOR),
-            text=[f"<b>{v:.0%}</b>" for v in y],
-            textposition="top center",
+            text=([f"  <b>{v:.0%}</b>" if i % 2 == 0 else f"<b>{v:.0%}</b>  " for i, v in enumerate(y)]
+                  if narrow else [f"<b>{v:.0%}</b>" for v in y]),
+            # Narrow: at ~20px per quarter the labels touch side by side
+            # (owner ruling 2026-12-12: an unreadable label fails), so they
+            # alternate below and above their point, still centred on it so
+            # each reads as its own quarter's value. Two padding spaces push
+            # each label a few px away from the line: the curve is
+            # cumulative and never falls, so the line runs upper right of a
+            # label above its point and lower left of one below.
+            textposition=(["bottom center" if i % 2 == 0 else "top center" for i in range(len(y))]
+                          if narrow else "top center"),
             textfont=dict(family=FONT_SANS, size=10, color=INK),
             cliponaxis=False,
             customdata=triers,
