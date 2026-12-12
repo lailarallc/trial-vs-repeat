@@ -72,7 +72,15 @@ def layout():
                 "Repeat tab, so the two numbers are not meant to match.",
                 className="chart-caption chart-caption--note",
             ),
-            dcc.Graph(id="depth-chart", config=CHART_CONFIG, style={"minHeight": "340px"}),
+            # Narrow containers get a version with the title on two lines: on
+            # one line it runs past the chart's right edge below ~360px (owner
+            # ruling 2026-12-12: a cut-off title fails).
+            html.Div([
+                html.Div(dcc.Graph(id="depth-chart", config=CHART_CONFIG,
+                                   style={"minHeight": "340px"}), className="narrow-swap-wide"),
+                html.Div(dcc.Graph(id="depth-chart-narrow", config=CHART_CONFIG,
+                                   style={"minHeight": "340px"}), className="narrow-swap-narrow"),
+            ], className="narrow-swap"),
             html.P(
                 "Depth counts distinct purchase occasions (shopping trips) within the "
                 "window: 1× = trial only, 2× = came back once, 3×+ = twice or more. "
@@ -218,8 +226,10 @@ def _build_cohort_list(ret):
     return blocks
 
 
-def _build_depth(depth, window_weeks):
-    """Vertical bars: share of mature triers at 1× / 2× / 3×+ purchases in the window."""
+def _build_depth(depth, window_weeks, narrow=False):
+    """Vertical bars: share of mature triers at 1× / 2× / 3×+ purchases in the window.
+
+    narrow=True wraps the title onto two lines and makes room for it."""
     order = ["1x", "2x", "3x+"]
     labels = {"1x": "1× (trial only)", "2x": "2×", "3x+": "3×+"}
     shares = [depth["shares"][k] for k in order]
@@ -240,7 +250,8 @@ def _build_depth(depth, window_weeks):
     )
     y_max = max(shares) if shares else 1.0
     layout = economist_layout(
-        title=dict(text=f"Depth of repeat within {window_weeks} weeks",
+        title=dict(text=(f"Depth of repeat<br>within {window_weeks} weeks" if narrow
+                         else f"Depth of repeat within {window_weeks} weeks"),
                    font=dict(family=FONT_SERIF, size=22, color=INK)),
         yaxis=dict(title=dict(text="Share of mature triers",
                               font=dict(family=FONT_SANS, size=14, color=TEXT_SECONDARY)),
@@ -248,7 +259,7 @@ def _build_depth(depth, window_weeks):
                    tickformat=".0%", range=[0, y_max * 1.2 if y_max else 1],
                    tickfont=dict(family=FONT_SANS, size=12, color=TEXT_SECONDARY)),
         showlegend=False,
-        margin=dict(l=64, r=24, t=64, b=44),
+        margin=dict(l=64, r=24, t=96 if narrow else 64, b=44),
     )
     fig.update_layout(**layout)
     return fig
@@ -259,6 +270,7 @@ def register_callbacks():
         Output("cohort-heatmap", "figure"),
         Output("cohort-list", "children"),
         Output("depth-chart", "figure"),
+        Output("depth-chart-narrow", "figure"),
         Output("depth-note", "children"),
         Input("filter-state", "data"),
     )
@@ -273,4 +285,5 @@ def register_callbacks():
             f"Depth counts only the {fmt_number(depth['n_mature'])} triers whose "
             f"{window}-week window has fully elapsed (maturity cutoff applied)."
         )
-        return _build_triangle(ret), _build_cohort_list(ret), _build_depth(depth, window), note
+        return (_build_triangle(ret), _build_cohort_list(ret), _build_depth(depth, window),
+                _build_depth(depth, window, narrow=True), note)
