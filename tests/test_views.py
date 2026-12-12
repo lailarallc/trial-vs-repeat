@@ -70,3 +70,40 @@ def test_all_builders_survive_empty_slice():
     assert isinstance(cohort._build_depth(panel_data.depth_of_repeat(52, retailer_id=NONE), 52), go.Figure)
     assert isinstance(flow._build_flow(panel_data.get_flow(retailer_id=NONE)), go.Figure)
     assert isinstance(flow._build_trial_curve(panel_data.trial_curve(retailer_id=NONE)), go.Figure)
+
+
+def test_cohort_phone_list_carries_every_heatmap_cell():
+    """At <=640px the heatmap is swapped for #cohort-list (chart rule): it must keep
+    every retention cell and mark not-yet-elapsed quarters, never drop them."""
+    from app import panel_data
+    from app.constants import fmt_pct
+    from app.views import cohort
+
+    ret = panel_data.cohort_retention(None, None, None)
+    blocks = cohort._build_cohort_list(ret)
+    rows = [b for b in blocks if getattr(b, "className", "") == "cohort-list-row"]
+    n_cohorts = ret["cohort_qi"].nunique()
+    n_offsets = int(ret["offset"].max()) + 1
+    assert len(rows) == n_cohorts
+    values, empties = [], 0
+    for r in rows:
+        tiles = r.children[1].children
+        assert len(tiles) == n_offsets
+        for t in tiles:
+            if "cohort-tile--empty" in t.className:
+                empties += 1
+            else:
+                values.append(t.children[1].children)
+    filled = ret.dropna(subset=["retention"])
+    assert len(values) == len(filled)
+    assert sorted(values) == sorted(fmt_pct(v, 0) for v in filled["retention"])
+    assert empties == n_cohorts * n_offsets - len(filled)
+
+
+def test_cohort_phone_tiles_use_the_heatmap_colorscale():
+    from app.constants import CANVAS, HK_35, HK_85
+    from app.views import cohort
+
+    assert cohort._retention_color(0).lower() == CANVAS.lower()
+    assert cohort._retention_color(0.15).lower() == HK_85.lower()
+    assert cohort._retention_color(1).lower() == HK_35.lower()
