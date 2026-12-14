@@ -1,4 +1,7 @@
-FROM python:3.11-slim AS base
+# Pinned by digest (multi-arch index for python:3.11-slim, read from Docker Hub
+# 2026-12-12; tag last updated 2026-11-28). To refresh: read the tag's index digest
+# from the registry, replace it here, and rebuild.
+FROM python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34 AS base
 
 WORKDIR /app
 
@@ -18,6 +21,11 @@ RUN pip install --no-cache-dir .
 COPY app/ /app/app/
 COPY assets/ /app/assets/
 COPY wsgi.py /app/
+
+# Run as a non-root user (same pattern as Decompose). The app writes nothing to
+# disk: the panel is cached in memory, and gunicorn's worker tmp files use /tmp.
+RUN useradd --create-home --uid 10001 appuser
+USER appuser
 
 EXPOSE 8050
 
