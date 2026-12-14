@@ -20,6 +20,42 @@ See "Arc history" below for the completed build arc.
 
 ---
 
+## Improvement arc — 2026-12-11 (overdue /improve batch)
+
+**Goal:** Improvement pass: keep the repeat math computing on the next numpy
+release, and bring stale docs back in line with the code.
+
+**Why this arc, why now:** Scheduled review, overdue since 2026-10-27. No owner
+interview (batch run); open items from HANDOFF/PLAN stood in as concerns. Audit
+found one latent break: `pd.Timedelta(weeks=N)` emits numpy's "generic unit"
+DeprecationWarning under pandas 2.3 + numpy >=2.5 (65 warnings per test run), and
+numpy says it will become an error. Every repeat rate, maturity cutoff and trade
+burn goes through that call, and CI/Docker install unpinned numpy.
+
+**Tasks:**
+- [x] Build the repeat window as `pd.Timedelta(N, unit="W")` in `app/trial_repeat._window`
+      and `client_mode.compute_trial_repeat`; regression test on each path.
+- [x] Correct the `buyer_flow` docstring (it said the tool shows no dollar figure).
+- [x] Clear the three ruff E702 findings in `client_mode.py`.
+- [x] Code review (ce-code-review, report-only) and fix confirmed findings.
+- [x] Update PLAN / DECISIONS / HANDOFF / FAILURES.
+
+**Out of scope:**
+- Container hardening (non-root user, base image by digest): changes the production
+  image; Docker is broken on this machine so it can't be verified. Owner call.
+- Re-ruling the panel-dollar trade burn against DECISIONS 2026-07-28 (see Needs you
+  in HANDOFF): first-order figure, owner call.
+- Data-review finding 4 (heatmap formats NaN before masking): harmless nit, unchanged.
+- Vendored package lint (E741 in `packages/cinderhaven-household-panel/tests`): vendored, not edited here.
+- Merge/deploy: a push to main deploys to Fly. Owner merges.
+
+**Definition of done:** CI commands pass (drift gate, golden, client-mode); full
+suite passes with zero DeprecationWarnings; both new guards fail on the old
+`weeks=` form; `ruff check app tests client_mode.py wsgi.py scripts` clean.
+All met 2026-12-11 on `claude/improve-2026-12-11`.
+
+---
+
 ## Goal (this session)
 
 Produce a scoped, parked build plan for Leaky Bucket — and build nothing
@@ -59,8 +95,6 @@ Visualizations get reviewed in their own slice, not deferred to polish.
       seeds, deterministic figures); document the panel interface #4 relies on.
 - [ ] Vendor/reuse Spin Rate's shared chart template, design tokens, and
       header/footer chrome. Apply LAILARA_DESIGN_SYSTEM.md. Don't rebuild.
-- [ ] Pull in the UCI Report 1 cohort machinery (`online-retail-analysis`);
-      don't re-derive it.
 
 **Slice 1 — metric core (tested)**
 - [ ] Trial rate (cumulative first-ever-buyer curve).
@@ -162,19 +196,32 @@ Track when this project was reviewed and improved via /improve.
   the stale DS path in global CLAUDE.md.
 - **Next review:** 2026-10-27 (stable/shipped cadence — 90 days — unless it changes sooner).
 
+### 2026-12-11 — Improvement pass
+- **Trigger:** scheduled review (overdue since 2026-10-27), run by the /improve batch with no owner interview.
+- **What was reviewed:** app/, client_mode.py, scripts/, tests, CI workflows, Dockerfile,
+  workflow files, gitleaks over full history (61 commits, clean) and tree (clean), a
+  hand security pass, a data pass on the trial/repeat/burn math, and ce-code-review
+  (6 reviewers, report-only).
+- **What was fixed:** repeat window built without the deprecated Timedelta keyword path
+  (app + client mode, 2 regression tests); stale `buyer_flow` docstring; ruff E702 x3.
+  Tests 61 -> 63 passed, warnings 65 -> 0.
+- **Deferred:** container hardening; burn-vs-DECISIONS re-ruling; heatmap NaN nit; vendored
+  lint. All listed in the arc's Out of scope.
+- **Next review:** 2027-01-08 (active cadence, 4 weeks: commits landed 2026-12-07 to 12-10).
+
 ## Panel vendoring divergence (open)
 
 `cinderhaven-household-panel` is vendored separately by this repo and by
 Decompose, and the two copies have diverged. Decompose's `get_buyer_flow()`
 ends by scaling `PROJECTED_FLOW_COLUMNS` by the brand projection factor
-k (~166.5); this repo's copy has no `get_projection_factor` at all.
+k (~164.07, the July re-anchor to verified CY2025); this repo's copy has no `get_projection_factor` at all.
 
 - This repo: `metrics.py` md5 `db5a405`, 104 lines, raw panel counts, int64.
 - Decompose: `metrics.py` md5 `2c3037f`, 126 lines, projected, float64.
 
 `buyer_flow()` here recomputes from `panel.get_transactions()` (always raw), so
 running against the projected panel yields raw ints from this repo and
-projected floats from the package — a 166x value difference, not a dtype nit.
+projected floats from the package — a ~164x value difference, not a dtype nit.
 `test_whole_brand_flow_mirrors_panel` is the only detector; it now fails with an
 explicit provenance message instead of a dtype error.
 

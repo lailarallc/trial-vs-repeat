@@ -79,9 +79,13 @@ Each entry:
 
 ### 2026-07-28 — Panel-measured households, not brand-scale
 - **Decision:** This tool reports **panel-measured** household counts. It does not
-  apply the panel's brand projection factor k (~166.5). Ratified after the fact —
+  apply the panel's brand projection factor k (~164.07; see 2026-12-12). Ratified after the fact —
   the choice was made implicitly and is written down here so it stops being
   accidental.
+- **SUPERSEDED in part (2026-12-12):** the "no absolute dollar figure anywhere" premise
+  below no longer holds: since c978adc (2026-07-30) the verdict shows an in-panel
+  trade-burn dollar figure, and that figure stays. The panel-measured ruling itself
+  stands. See 2026-12-12 "Trade-burn dollar figure stays".
 - **Why it's a choice and not a defect:** the tool displays **no absolute dollar
   figure anywhere** — zero literal `$` in `app/views/` or `app/layout.py`. Nothing
   in it is brand-scale, so there is no sibling view for panel-scale counts to be
@@ -113,12 +117,73 @@ Each entry:
   state it (`flow.py` ×2, `cohort.py` ×1), deriving the count from
   `panel_data.N_HOUSEHOLDS` rather than hard-coding it.
 - **Do not:** "fix" the counts by multiplying by k without a rendered review of all
-  three charts and Shawn's sign-off — it is a 166x move on a live CFO-facing tool.
+  three charts and Shawn's sign-off — it is a ~164x move on a live CFO-facing tool.
 - **Known and deliberately not solved here:** there is no canonical
   `cinderhaven-household-panel` repo. It exists as two vendored copies at two
   versions, which is why 0.1.0 and 0.2.0 are both "current". Same vendoring problem
   as `lailara-frame`'s copies; belongs in that later pass. See PLAN.md "Panel
   vendoring divergence".
+
+### 2026-12-11 — Build every repeat window as `pd.Timedelta(N, unit="W")`
+- **Decision:** The repeat window is constructed positionally with a unit, never with the
+  `weeks=` / `days=` keywords or a string such as `"52W"`.
+- **Why:** Under pandas 2.3.3 + numpy 2.5.1 all three of those forms emit numpy's
+  "generic unit" DeprecationWarning (probed 2026-12-11; positional + unit and
+  `np.timedelta64` do not). numpy says the warning becomes an error, and CI/Docker install
+  unpinned numpy, so the next numpy release would stop every repeat number. Same value
+  either way (52 W == 364 D). Made by the /improve batch without the owner; reversible.
+- **Scope:** every place this repo (outside vendored `packages/`) builds a Timedelta:
+  `app/trial_repeat._window` (feeds `repeat_summary`, `failed_trial_burn`,
+  `depth_of_repeat`), `client_mode.compute_trial_repeat`, and test oracles in
+  `tests/test_trial_repeat.py` / `tests/test_client_mode.py`. Guarded by
+  `test_window_builds_without_numpy_timedelta_deprecation` in both test files.
+- **Do not:** add a `pd.Timedelta(weeks=|days=|hours=...)` or string-form Timedelta in
+  `app/`, `client_mode.py`, `scripts/` or `tests/`; grep for `Timedelta(` before merging
+  any change that adds one. The two guard tests only see the two existing call sites.
+
+### 2026-12-11 — Note on "Panel-measured households" (2026-07-28): its premise changed
+- **Fact:** That entry's "Why" says the tool displays no absolute dollar figure anywhere.
+  Since c978adc (2026-07-30) the verdict shows a trade-support burn in dollars. It is
+  in-panel and labelled "panel dollars, not universe-projected", so it does not contradict
+  the panel-measured ruling, but the stated reason for the ruling no longer holds.
+- **Safe default taken:** did not edit the 2026-07-28 entry or any figure; corrected only
+  the `buyer_flow` docstring that repeated the stale claim. Whether a panel-dollar figure
+  should sit in a $25M-brand story is logged for the owner (HANDOFF, Needs you).
+
+### 2026-12-12 — Projection factor k is ~164.07
+- **Decision:** k is ~164.07, as in `pyproject.toml`: the July re-anchor to verified
+  CY2025, same as Decompose's panel. The ~166.5 citations in the 2026-07-28 entry and
+  PLAN "Panel vendoring divergence" were stale and now read ~164.07 (and ~164x).
+- **No figure moves:** this tool does not apply k (panel-measured ruling, 2026-07-28);
+  docs only. Owner ruling via NEEDS-YOU #12.
+
+### 2026-12-12 — Trade-burn dollar figure stays
+- **Decision:** keep the in-panel trade-burn dollar figure the verdict has shown since
+  c978adc (2026-07-30). The 2026-07-28 "no dollar figure anywhere" premise is marked
+  superseded in place; the panel-measured ruling stands.
+- **No figure moves:** docs only. Owner ruling via NEEDS-YOU #13.
+
+### 2026-12-12 — client-mode CI installs lailara_engagement from the org
+- **Decision:** `client-mode.yml` installs `lailara_engagement` from
+  `lailarallc/lailara-engagement` @ v0.2.2 with the org-level `LAILARA_ENGAGEMENT_TOKEN`
+  (same secret, same token-URL form). `MsShawnP/lailara-engagement` already redirects
+  there (checked with `gh api`, tag v0.2.2 present), so the install resolves to the same
+  code. Comment and step name now say v0.2.2; the empty-token error points at the org
+  secret, not a repo-level `gh secret set`.
+- **Call made without the owner:** no other fleet repo's client-mode.yml uses the
+  `lailarallc/` URL yet (all ~20 still say `MsShawnP/`), so there was no org pattern to
+  copy; kept their exact line and changed only the owner. Reversible.
+
+### 2026-12-12 — Container runs as non-root, base image pinned by digest
+- **Decision:** on branch `claude/container-hardening-2026-12-12` (feeds the Fly deploy,
+  so not on the improve branch): `FROM python:3.11-slim@sha256:70328419…` (the tag's
+  multi-arch index digest, read from the Docker Hub registry and the Hub tag API on
+  2026-12-12, both agreeing) and `USER appuser` (uid 10001, Decompose's pattern).
+- **Calls made without the owner:** pinned the index digest, not the amd64 manifest, so
+  the pin stays valid if Fly builds on another arch. Not built locally (docker broken on
+  this machine); the first deploy is the build check. Reversible.
+- **Do not:** add a step that writes under `/app` at runtime without a `chown`; the
+  process no longer owns it. Refresh the digest deliberately, not via a floating tag.
 
 ---
 

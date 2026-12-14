@@ -159,3 +159,19 @@ def test_maturity_boundary_fixture():
     assert r["n_repeaters"] == 2       # H1,H3 (H5's repeat is out of window)
     assert r["repeat_rate"] == 0.5
     assert r["maturity_cutoff_date"] == "2025-11-08"
+
+
+def test_window_builds_without_numpy_timedelta_deprecation():
+    # Same guard as app/trial_repeat._window: pd.Timedelta(weeks=...) warns under
+    # pandas 2.3 + numpy >=2.5 and numpy has said it will become an error.
+    import warnings
+
+    import pandas as pd
+    from client_mode import compute_trial_repeat
+
+    tx = pd.DataFrame({"household_id": ["H1", "H1"],
+                       "purchase_date": pd.to_datetime(["2025-06-01", "2025-07-01"])})
+    with warnings.catch_warnings():
+        warnings.simplefilter("error", DeprecationWarning)
+        r = compute_trial_repeat(tx, 12, pd.Timestamp("2026-01-31"))
+    assert r["n_repeaters"] == 1

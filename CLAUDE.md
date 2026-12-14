@@ -90,8 +90,7 @@ math.
 - When proposing a tool/library/approach, give at least two alternatives
   with tradeoffs. Tie every proposal back to the business question above.
 - Reuse Spin Rate's tokens, layout components, and header/footer chrome —
-  don't rebuild. Reuse the UCI Report 1 cohort machinery
-  (`online-retail-analysis` repo) — don't re-derive it.
+  don't rebuild.
 
 ### How to work the project
 

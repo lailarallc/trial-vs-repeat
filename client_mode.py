@@ -84,7 +84,7 @@ def compute_trial_repeat(tx: pd.DataFrame, window_weeks: int, as_of: pd.Timestam
     trier repeats if any purchase is strictly after their first and within the
     window.
     """
-    win = pd.Timedelta(weeks=window_weeks)
+    win = pd.Timedelta(window_weeks, unit="W")  # not weeks=: numpy >=2.5 deprecation
     fp = (tx.sort_values("purchase_date", kind="stable")
           .drop_duplicates("household_id", keep="first")[["household_id", "purchase_date"]]
           .rename(columns={"purchase_date": "first_date"}))
@@ -199,7 +199,8 @@ def run(config_path: str, input_path: str, out_dir: str, *, final: bool = False)
     read = read_table(input_path)
     spec = _transactions_spec()
     report = run_preflight(read, spec, config)
-    out = Path(out_dir); out.mkdir(parents=True, exist_ok=True)
+    out = Path(out_dir)
+    out.mkdir(parents=True, exist_ok=True)
     provenance = build_provenance(
         tool=TOOL, tool_version=TOOL_VERSION, inputs=[read], config=config,
         validation_status=validation_status_label(report.status, report.n_warnings),
@@ -233,8 +234,10 @@ def run(config_path: str, input_path: str, out_dir: str, *, final: bool = False)
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="trial-vs-repeat client mode")
-    ap.add_argument("--config", required=True); ap.add_argument("--input", required=True)
-    ap.add_argument("--out", default="client-output"); ap.add_argument("--final", action="store_true")
+    ap.add_argument("--config", required=True)
+    ap.add_argument("--input", required=True)
+    ap.add_argument("--out", default="client-output")
+    ap.add_argument("--final", action="store_true")
     args = ap.parse_args(argv)
     result = run(args.config, args.input, args.out, final=args.final)
     if result["status"] == "blocked":
