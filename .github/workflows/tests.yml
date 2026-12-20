@@ -1,0 +1,31 @@
+name: tests
+
+# The full suite, app and panel package. test_client_mode.py skips here
+# (lailara_engagement is private); client-mode.yml covers it.
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+  workflow_call: # fly-deploy.yml runs this before it ships
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install packages/lailara-palette/ packages/cinderhaven-store-universe/ packages/cinderhaven-household-panel/
+          pip install -e ".[dev]"
+      - name: Full test suite
+        run: python -m pytest tests packages/cinderhaven-household-panel/tests -q
