@@ -38,12 +38,7 @@ python wsgi.py
 # → http://localhost:8050
 ```
 
-Or with Docker:
-
-```bash
-docker build -t leaky-bucket .
-docker run -p 8050:8050 leaky-bucket
-```
+Fly.io builds the production image from `Dockerfile` on its own servers.
 
 Tests: `pip install .[dev] && pytest`. Deploys to Fly.io (`fly.toml`); production serving is Gunicorn (`wsgi:server`).
 
