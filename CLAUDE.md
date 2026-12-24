@@ -43,8 +43,11 @@ FAILURES.md as relevant.
 
 - Exec-facing (CEO/CFO). Lead with a big headline number in plain
   language a CFO can't misread.
-- Economist style for written deliverables: sober, declarative,
-  data-forward. Charts readable by a non-data-scientist.
+- Voice v3: read lailara-blog-engine\docs\voice-guide.md and its
+  specimens before writing any copy a visitor can see. A working
+  consultant showing a peer her work and inviting them to check it.
+  Clear, direct, warm. Never sarcastic, never stuffy.
+  Charts readable by a non-data-scientist.
 - No marketing voice or consultant filler ("leverage," "synergy,"
   "best-in-class," "unlock," "drive value").
 - No hedging that softens a real finding.
