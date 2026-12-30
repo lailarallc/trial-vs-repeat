@@ -70,7 +70,7 @@ _LOADING_OVERLAY = """
         animation: lb-spin 900ms linear infinite;
       }
       .lb-load-brand {
-        font-family: 'Playfair Display', Georgia, 'Times New Roman', serif;
+        font-family: 'Source Serif 4', Georgia, 'Times New Roman', serif;
         font-size: 26px;              /* DS Brand-name step; 20px mobile below */
         font-weight: 700;
         color: #0d0d0d;                /* Ink */
